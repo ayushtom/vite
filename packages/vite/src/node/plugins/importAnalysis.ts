@@ -742,11 +742,12 @@ export function importAnalysisPlugin(config: ResolvedConfig): Plugin {
 
       if (hasEnv && !isClassicWorker) {
         // inject import.meta.env
+        // The base is read off globalThis: this line lands in modules that may declare their own `URL`.
         const runtimeBase =
           !ssr &&
           config.experimental.relativeDevBase &&
           !('import.meta.env.BASE_URL' in (config.define ?? {}))
-            ? `import.meta.env.BASE_URL = new URL(${JSON.stringify(relativeDevUrl(config, '/', importerModule.url))}, import.meta.url).pathname;`
+            ? `import.meta.env.BASE_URL = new globalThis.URL(${JSON.stringify(relativeDevUrl(config, '/', importerModule.url))}, import.meta.url).pathname;`
             : ''
         str().prepend(getEnv(ssr) + runtimeBase)
       }
